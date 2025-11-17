@@ -1,0 +1,5 @@
+[mysqld]
+server-id = 3
+relay-log = mysql-relay-bin
+replicate-do-db = abm_db
+read_only = 1

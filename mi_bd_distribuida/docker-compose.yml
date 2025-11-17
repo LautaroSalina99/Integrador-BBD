@@ -1,0 +1,72 @@
+services:
+  master:
+    image: mysql:8.0
+    container_name: db-master
+    command: 
+      - mysqld
+      - --server-id=1
+      - --log-bin=mysql-bin   # CAMBIO: Ruta relativa
+      - --binlog-do-db=abm_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 'mipassword'
+      MYSQL_DATABASE: 'abm_db'
+    ports:
+      - "3306:3306"
+    volumes:
+      # YA NO USAMOS LOS .cnf
+      - master-data:/var/lib/mysql
+    networks:
+      - replicacion-net
+
+  slave1:
+    image: mysql:8.0
+    container_name: db-slave1
+    command: 
+      - mysqld
+      - --server-id=2
+      - --relay-log=mysql-relay-bin  # CAMBIO: Ruta relativa
+      - --replicate-do-db=abm_db
+      - --read_only=1
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 'mipassword'
+      MYSQL_DATABASE: 'abm_db'
+    ports:
+      - "3311:3306" # Tu puerto 3311
+    volumes:
+      - slave1-data:/var/lib/mysql
+    depends_on:
+      - master
+    networks:
+      - replicacion-net
+
+  slave2:
+    image: mysql:8.0
+    container_name: db-slave2
+    command: 
+      - mysqld
+      - --server-id=3
+      - --relay-log=mysql-relay-bin  # CAMBIO: Ruta relativa
+      - --replicate-do-db=abm_db
+      - --read_only=1
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 'mipassword'
+      MYSQL_DATABASE: 'abm_db'
+    ports:
+      - "3310:3306" # Tu puerto 3310
+    volumes:
+      - slave2-data:/var/lib/mysql
+    depends_on:
+      - master
+    networks:
+      - replicacion-net
+
+volumes:
+  master-data:
+  slave1-data:
+  slave2-data:
+
+networks:
+  replicacion-net:
